@@ -2671,7 +2671,7 @@ function styleSummaryTable(tableId) {
 
   if (!wrapper || !table) return;
 
-  // Keep vertical scroll allowed, but remove horizontal scroll.
+  // Vertical scroll allowed, no horizontal scroll.
   Object.assign(wrapper.style, {
     overflowX: 'hidden',
     overflowY: 'auto',
@@ -2680,7 +2680,7 @@ function styleSummaryTable(tableId) {
     borderRadius: '14px'
   });
 
-  // Force table to fit the card width.
+  // Table always fits the card width.
   Object.assign(table.style, {
     width: '100%',
     minWidth: '0',
@@ -2688,21 +2688,21 @@ function styleSummaryTable(tableId) {
     tableLayout: 'fixed'
   });
 
-  // General compact table styling.
+  // Body cells.
   table.querySelectorAll('th, td').forEach((cell) => {
     Object.assign(cell.style, {
       whiteSpace: 'normal',
-      wordBreak: 'break-word',
-      overflow: 'visible',
-      textOverflow: 'clip',
+      wordBreak: 'normal',
+      overflowWrap: 'break-word',
       fontSize: '10.5px',
       lineHeight: '1.3',
-      padding: '8px 8px',
-      verticalAlign: 'middle'
+      padding: '8px 6px',
+      verticalAlign: 'middle',
+      textAlign: 'center'
     });
   });
 
-  // Header style.
+  // Header cells.
   table.querySelectorAll('th').forEach((header) => {
     Object.assign(header.style, {
       fontSize: '8.5px',
@@ -2710,53 +2710,36 @@ function styleSummaryTable(tableId) {
       color: '#50603A',
       textTransform: 'uppercase',
       letterSpacing: '0.015em',
-      textAlign: 'center',
-      verticalAlign: 'middle',
       lineHeight: '1.15',
       padding: '8px 6px'
     });
   });
 
-  // Category Summary and Channel Summary have 4 columns.
+  // Set one column's width and alignment.
+  const setColumn = (index, width, align = 'center', nowrap = false) => {
+    table
+      .querySelectorAll(`th:nth-child(${index}), td:nth-child(${index})`)
+      .forEach((cell) => {
+        cell.style.width = width;
+        cell.style.textAlign = align;
+        if (nowrap) cell.style.whiteSpace = 'nowrap';
+      });
+  };
+
+  // Category / Channel: Name, Qty, Amount, Transactions.
   if (tableId === 'categorySummaryTable' || tableId === 'channelSummaryTable') {
-    table.querySelectorAll('th:nth-child(1), td:nth-child(1)').forEach((cell) => {
-      cell.style.width = '31%';
-      cell.style.textAlign = 'left';
-    });
-
-    table.querySelectorAll('th:nth-child(2), td:nth-child(2)').forEach((cell) => {
-      cell.style.width = '13%';
-      cell.style.textAlign = 'center';
-    });
-
-    table.querySelectorAll('th:nth-child(3), td:nth-child(3)').forEach((cell) => {
-      cell.style.width = '30%';
-      cell.style.textAlign = 'center';
-    });
-
-    table.querySelectorAll('th:nth-child(4), td:nth-child(4)').forEach((cell) => {
-      cell.style.width = '26%';
-      cell.style.textAlign = 'center';
-    });
+    setColumn(1, '31%', 'left');
+    setColumn(2, '13%');
+    setColumn(3, '30%', 'center', true);
+    setColumn(4, '26%');
   }
 
-  // Product Summary has 3 columns.
-  // Product name gets the most space and wraps vertically if long.
+  // Product: SKU, Product Name, Qty, Amount.
   if (tableId === 'productSummaryTable') {
-    table.querySelectorAll('th:nth-child(1), td:nth-child(1)').forEach((cell) => {
-      cell.style.width = '54%';
-      cell.style.textAlign = 'left';
-    });
-
-    table.querySelectorAll('th:nth-child(2), td:nth-child(2)').forEach((cell) => {
-      cell.style.width = '14%';
-      cell.style.textAlign = 'center';
-    });
-
-    table.querySelectorAll('th:nth-child(3), td:nth-child(3)').forEach((cell) => {
-      cell.style.width = '32%';
-      cell.style.textAlign = 'center';
-    });
+    setColumn(1, '17%', 'center', true);
+    setColumn(2, '43%', 'left');
+    setColumn(3, '11%');
+    setColumn(4, '29%', 'center', true);
   }
 }
 
