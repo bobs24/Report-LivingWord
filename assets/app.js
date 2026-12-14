@@ -101,7 +101,7 @@ const columns = {
   draft: ['action', 'sku', 'product_name', 'qty', 'price', 'discount_type', 'discount_value', 'line_total'],
   categorySummary: ['category', 'qty', 'amount', 'transactions'],
   channelSummary: ['channel', 'qty', 'amount', 'transactions'],
-  productSummary: ['product_name', 'qty', 'amount']
+  productSummary: ['sku', 'product_name', 'qty', 'amount']
 };
 
 const uiColumns = {
@@ -2286,7 +2286,13 @@ function buildReport(rows) {
     addSummary(
       productMap,
       product,
-      { product_name: product, qty: 0, amount: 0 },
+      {
+        // One product name always has exactly one SKU.
+        sku: cleanText(row.sku).toUpperCase(),
+        product_name: product,
+        qty: 0,
+        amount: 0
+      },
       qty,
       amount
     );
