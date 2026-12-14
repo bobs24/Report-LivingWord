@@ -18,7 +18,26 @@ const MONTHS = [
   { n: 10, name: 'October' }, { n: 11, name: 'November' }, { n: 12, name: 'December' }
 ];
 
-const MONTHLY_SALES_TARGET = 25000000;
+const SALES_TARGETS = [
+  ['2000-01', 25000000],  // default
+  ['2026-12', 40000000]  // from December 2026
+  // ['2027-04', 50000000]   // from April 2027 (example, edit the amount)
+];
+
+function getMonthlySalesTarget() {
+  const year = $('reportYear')?.value;
+  const month = String($('reportMonth')?.value || '').padStart(2, '0');
+  const selected = `${year}-${month}`;
+
+  // Use the last line that starts on or before the selected month.
+  let target = SALES_TARGETS[0][1];
+
+  SALES_TARGETS.forEach(([from, amount]) => {
+    if (from <= selected) target = amount;
+  });
+
+  return target;
+}
 
 const INVOICE_THEME = {
   primary: '#50603A',
@@ -2795,12 +2814,12 @@ function renderTransactionsQtyCard(transactions, totalQty, averageQtyPerTransact
 function renderSalesTargetCard(totalAmount) {
   const card = $('kpiAmount')?.closest('.kpi-card');
   const isMonthly = $('reportType')?.value === 'monthly';
-  const percentage = MONTHLY_SALES_TARGET > 0
-    ? totalAmount / MONTHLY_SALES_TARGET * 100
+  const percentage = getMonthlySalesTarget() > 0
+    ? totalAmount / getMonthlySalesTarget() * 100
     : 0;
 
   const cappedPercentage = Math.min(percentage, 100);
-  const remainingAmount = Math.max(MONTHLY_SALES_TARGET - totalAmount, 0);
+  const remainingAmount = Math.max(getMonthlySalesTarget() - totalAmount, 0);
 
   setKpiTitle(card, 'Total Sales Amount', isMonthly ? 'Monthly Target' : '');
 
@@ -2831,7 +2850,7 @@ function renderSalesTargetCard(totalAmount) {
       ">
         <span style="font-weight:800;">Target</span>
         <span style="font-weight:900; color:#1F2933; white-space:nowrap;">
-          ${formatCurrency(MONTHLY_SALES_TARGET)}
+          ${formatCurrency(getMonthlySalesTarget())}
         </span>
       </div>
 
@@ -2861,7 +2880,7 @@ function renderSalesTargetCard(totalAmount) {
         text-overflow:ellipsis;
       ">
         ${percentage >= 100
-          ? `Passed target by ${formatCurrency(totalAmount - MONTHLY_SALES_TARGET)}`
+          ? `Passed target by ${formatCurrency(totalAmount - getMonthlySalesTarget())}`
           : `Remaining ${formatCurrency(remainingAmount)} to target`}
       </div>
     ` : ''}
@@ -2939,8 +2958,8 @@ function renderGrossProfitMarginCard(grossProfitMargin, grossProfit) {
 function monthlyTargetBadge(totalAmount) {
   if ($('reportType')?.value !== 'monthly') return 'Sales';
 
-  const percentage = MONTHLY_SALES_TARGET > 0
-    ? totalAmount / MONTHLY_SALES_TARGET * 100
+  const percentage = getMonthlySalesTarget() > 0
+    ? totalAmount / getMonthlySalesTarget() * 100
     : 0;
 
   return `${percentage.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`;
